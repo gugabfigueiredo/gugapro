@@ -39,6 +39,21 @@ h3 {
     color: #222;
 }
 
+/* Keep headings attached to the content that follows them across page breaks */
+h2, h3 {
+    page-break-after: avoid;
+}
+
+li {
+    page-break-inside: avoid;
+}
+
+/* wkhtmltopdf honors page-break-after poorly, so force the PROJECTS section to
+   start at the top of a page — keeps its title with its body instead of orphaning it */
+h2#projects {
+    page-break-before: always;
+}
+
 p {
     margin-bottom: 5px;
 }

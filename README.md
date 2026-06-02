@@ -39,6 +39,18 @@ Bemobi Mobile Tech S.A is a Brazilian company and leader in software development
 * Main stack: Golang, Postgresql, and React.js. Deployed on AWS Cloud with automated CI/CD on ECR/ECS and Amplify. AWS Terraform setup for cloud infrastructure.
 
 
+## PROJECTS
+
+### Local-First AI Coding Agent Stack — Personal Project
+A self-hosted, multi-agent coding system running entirely on consumer hardware with no cloud dependencies — built to deepen the agentic engineering practice I apply day to day.
+
+* Designed and built TypeScript bridges that orchestrate a task board (Paperclip), coding agents (Aider, Goose), and a local llama.cpp inference server, with subprocess management, concurrency control, and structured logging.
+
+* Tuned open models and inference settings for constrained GPU hardware, and built a benchmark harness to evaluate coding performance against standard suites.
+
+* Stack: TypeScript, Python, llama.cpp, Docker/CUDA, Goose, Aider
+
+
 ## EDUCATION AND CERTIFICATES
 
 ### 2021 B.Tech. in Computational Systems, Universidade Estácio de Sá – UNESA
