@@ -36,15 +36,17 @@ B2B revenue-attribution platform connecting and modeling customer-journey data a
 ## PROJECTS
 
 ### Local-First AI Coding Agent Stack — Personal Project
-A self-hosted, multi-agent coding system running entirely on consumer hardware with no cloud dependencies — built to deepen the agentic engineering practice I apply day to day.
+A self-hosted, multi-agent coding system running entirely on consumer hardware with no cloud dependencies — built and shipped through its own agent task board, to deepen the agentic engineering practice I apply day to day.
 
-* Designed and built TypeScript bridges that orchestrate a task board (Paperclip), coding agents (Aider, Goose), and a local llama.cpp inference server, with subprocess management, concurrency control, and structured logging.
+* Designed and built TypeScript bridges connecting a task board (Paperclip) to coding agents (Aider, Goose) and a local inference server — async subprocess management, a mutex serializing GPU access across agents, session persistence, retry logic, and structured JSON logging, covered by unit tests.
 
-* Tuned open models and inference settings for constrained GPU hardware, and built a benchmark harness to evaluate coding performance against standard suites.
+* Ran four interchangeable inference backends (llama.cpp/CUDA, vLLM, Ollama, Colibrì) behind one OpenAI-compatible interface with model auto-detection, and fit a 30B MoE model at 32K context into 6 GB of VRAM through Q4 KV-cache quantization and selective expert offloading.
+
+* Built a benchmark harness — Aider Polyglot, SWE-bench Verified, and a context-recall suite — with a dashboard that flags regressions between model and inference-config changes; a separate token-budget audit cut per-task agent context by 35–45%.
 
 * Built and published supporting agent tooling around this practice — including an agent-agnostic SemVer tagging skill (installable across Claude Code, Cursor, Aider, and Windsurf) and a DuckDB pipeline that benchmarks coding-agent throughput, cost, and skill adoption.
 
-* Stack: TypeScript, Python, llama.cpp, Docker/CUDA, Goose, Aider
+* Stack: TypeScript, Python, Bash, Docker/CUDA, llama.cpp, vLLM, Aider, Goose
 
 
 ## EDUCATION AND CERTIFICATES
