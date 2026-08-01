@@ -14,29 +14,23 @@ B2B revenue-attribution platform connecting and modeling customer-journey data a
 
 * Drove integration migrations and refactors through agentic workflows, authoring reusable, tested agent skills that codified the team's migration and validation process.
 
-* Designed and maintained integration channel applications, optimizing data traffic and improving automation and self-service customization for customers.
+* Migrated and standardized integrations onto a shared Go framework, cutting per-connector boilerplate and easing onboarding of new sources.
+
+* Built diagnostic and validation tooling — automating pre-flight checks, migration validation, and production issue triage — while improving automation and self-service customization for customers.
 
 * Main stack: Golang, Python, Kubernetes, Temporal, BigQuery, PostgreSQL, GCP — with agentic coding (Claude, Gemini) as a daily engineering practice.
 
-### Software Engineer, NewFire Global Partners - 02/2023 – 07/2023 – Rio de Janeiro, Rio de Janeiro – Brazil
-Custom software development company partnering with clients to de-risk operations and solve hard problems.
+### Software Engineer, NewFire Global Partners - 02/2023 – 07/2023 – Rio de Janeiro, Brazil
 
 * Delivered production-level support to a major client's internal development teams as part of the LATAM ProdSupport group.
 
-* Ran onboarding sessions matching client teams' needs with NewFire's available developers.
+* Ran onboarding sessions matching client teams' needs with available developers. Stack: Golang, MongoDB.
 
-* Main stack: Golang, MongoDB.
+### Senior Software Developer, Bemobi Mobile Tech S.A. - 07/2019 – 01/2023 – Rio de Janeiro, Brazil
 
-### Senior Software Developer, Bemobi Mobile Tech S.A. - 07/2019 – 01/2023 – Rio de Janeiro, Rio de Janeiro – Brazil
-Brazilian leader in software development and IT services for the Telco and payments market.
+* Senior developer on the integration team, leading technical analysis and architectural design for the company's customer-acquisition channels.
 
-* Senior developer on the integration team building the company's customer-acquisition channels.
-
-* Led technical analysis, architectural design, and development across the team's integration services.
-
-* Designed and built an internal content-management system for the team's flagship app, streamlining campaign launches for the business team and easing developer maintenance.
-
-* Main stack: Golang, PostgreSQL, React.js — deployed on AWS (ECR/ECS, Amplify CI/CD, Terraform).
+* Designed and built an internal content-management system for the flagship app, streamlining campaign launches for the business team and easing developer maintenance. Stack: Golang, PostgreSQL, React.js, AWS.
 
 
 ## PROJECTS
