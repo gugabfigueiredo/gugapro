@@ -8,35 +8,35 @@ Copenhagen, Denmark | gugabfigueiredo@gmail.com
 ## WORK EXPERIENCE
 
 ### Senior Software Engineer, Dreamdata.io - 09/2023 – Present – Copenhagen, Denmark
-Dreamdata is a B2B revenue attribution platform that connects, analyzes, and visualizes customer journey data to help businesses optimize their marketing and sales efforts.
+B2B revenue-attribution platform connecting and modeling customer-journey data across marketing and sales.
 
-* Senior Engineer on the Sources & Destinations team, responsible for the integration pipeline, connecting with customers marketing platforms, and enriching marketing data to enable smarter attributions and activations cycles.
+* Senior Engineer on the Sources & Destinations team, owning the integration platform that connects customers' marketing and sales tools across 20+ integrations spanning multiple projects for attribution and activation.
 
-* Assisted on the design and maintenance of integration channel applications, optimizing data traffic, and improving automation and self-service customization processes for customers.
-  
-* Leveraged agentic coding workflows (Claude, Gemini) to plan and execute migrations and refactorings, develop entirely new solutions, and consistently improve output quality and delivery throughput.
+* Drove integration migrations and refactors through agentic workflows, authoring reusable, tested agent skills that codified the team's migration and validation process.
 
-* Main stack: Golang, Python, Kubernetes, Temporal, BigQuery, Postgresql, GCP
+* Designed and maintained integration channel applications, optimizing data traffic and improving automation and self-service customization for customers.
+
+* Main stack: Golang, Python, Kubernetes, Temporal, BigQuery, PostgreSQL, GCP — with agentic coding (Claude, Gemini) as a daily engineering practice.
 
 ### Software Engineer, NewFire Global Partners - 02/2023 – 07/2023 – Rio de Janeiro, Rio de Janeiro – Brazil
-Newfire Global Partners is a custom software development company. Partnering with innovative companies to de-risk operations and help solve the world’s toughest problems.
+Custom software development company partnering with clients to de-risk operations and solve hard problems.
 
-* Allocated at the Latam ProdSupport at a major client company. Responsible for dealing with production level support to client’s internal development teams.
+* Delivered production-level support to a major client's internal development teams as part of the LATAM ProdSupport group.
 
-* Took part in the on-boarding meetings to help match the needs of the customer development teams with the availability of NewFire development teams.
-  
-* Main stack: Golang, Mongodb.
+* Ran onboarding sessions matching client teams' needs with NewFire's available developers.
+
+* Main stack: Golang, MongoDB.
 
 ### Senior Software Developer, Bemobi Mobile Tech S.A. - 07/2019 – 01/2023 – Rio de Janeiro, Rio de Janeiro – Brazil
-Bemobi Mobile Tech S.A is a Brazilian company and leader in software development & IT services in the Telco and payments market.
+Brazilian leader in software development and IT services for the Telco and payments market.
 
-* Member of the integration team whose objective is to provide customer acquisition channels.
+* Senior developer on the integration team building the company's customer-acquisition channels.
 
-* Acting as senior developer for the integration team, took part in the technical analysis of each service needed and its architectural design and development. 
-  
-* Oversaw the design and implementation of an internal content management system for the team’s flagship application, improving production overall, facilitating content management and launch of new commercial  campaigns by the business team, and the development and maintenance of the application by the development team.
-  
-* Main stack: Golang, Postgresql, and React.js. Deployed on AWS Cloud with automated CI/CD on ECR/ECS and Amplify. AWS Terraform setup for cloud infrastructure.
+* Led technical analysis, architectural design, and development across the team's integration services.
+
+* Designed and built an internal content-management system for the team's flagship app, streamlining campaign launches for the business team and easing developer maintenance.
+
+* Main stack: Golang, PostgreSQL, React.js — deployed on AWS (ECR/ECS, Amplify CI/CD, Terraform).
 
 
 ## PROJECTS
@@ -47,6 +47,8 @@ A self-hosted, multi-agent coding system running entirely on consumer hardware w
 * Designed and built TypeScript bridges that orchestrate a task board (Paperclip), coding agents (Aider, Goose), and a local llama.cpp inference server, with subprocess management, concurrency control, and structured logging.
 
 * Tuned open models and inference settings for constrained GPU hardware, and built a benchmark harness to evaluate coding performance against standard suites.
+
+* Built and published supporting agent tooling around this practice — including an agent-agnostic SemVer tagging skill (installable across Claude Code, Cursor, Aider, and Windsurf) and a DuckDB pipeline that benchmarks coding-agent throughput, cost, and skill adoption.
 
 * Stack: TypeScript, Python, llama.cpp, Docker/CUDA, Goose, Aider
 
@@ -61,6 +63,8 @@ A self-hosted, multi-agent coding system running entirely on consumer hardware w
 **Production**: Go, Python, SQL, JS, HTML, CSS, React.js
 
 **Professional**: Docker, Kubernetes, PostgreSQL, MongoDB, BigQuery, Temporal, AWS, GCP, Terraform, CI/CD
+
+**Agentic Engineering**: Claude Code, Agent Skills, MCP, multi-agent orchestration, local LLM inference
 
 **Exploring**: Bitcoin, Nostr
 

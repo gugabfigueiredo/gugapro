@@ -2,10 +2,24 @@
 pandoc = "latest"
 
 [tasks.deps]
-description = "Install system dependencies"
-run = "command -v wkhtmltopdf >/dev/null 2>&1 || paru -S --noconfirm wkhtmltopdf-bin"
+description = "Install system dependencies (weasyprint) for the current OS"
+run = '''
+if command -v weasyprint >/dev/null 2>&1; then exit 0; fi
+case "$(uname -s)" in
+  Darwin)
+    if command -v brew >/dev/null 2>&1; then brew install weasyprint
+    else echo "Install Homebrew (or weasyprint) manually: https://brew.sh" >&2; exit 1; fi ;;
+  Linux)
+    if command -v paru >/dev/null 2>&1; then paru -S --noconfirm python-weasyprint
+    elif command -v pacman >/dev/null 2>&1; then sudo pacman -S --noconfirm python-weasyprint
+    elif command -v apt-get >/dev/null 2>&1; then sudo apt-get update && sudo apt-get install -y weasyprint
+    elif command -v dnf >/dev/null 2>&1; then sudo dnf install -y weasyprint
+    else echo "Install weasyprint via your package manager or 'pip install weasyprint'" >&2; exit 1; fi ;;
+  *) echo "Unsupported OS; install weasyprint manually" >&2; exit 1 ;;
+esac
+'''
 
 [tasks.pdf]
 description = "Generate PDF from README.md"
 depends = ["deps"]
-run = "pandoc README.md -o Luiz-Gustavo-Figueiredo-CV.pdf --css=style.css --pdf-engine=wkhtmltopdf --pdf-engine-opt=--enable-local-file-access --metadata title=''"
+run = "pandoc README.md -o Luiz-Gustavo-Figueiredo-CV.pdf --css=style.css --section-divs --pdf-engine=weasyprint --metadata title=''"
