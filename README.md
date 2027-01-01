@@ -47,10 +47,12 @@ The same problems come back in every project, and each time someone solves them 
 
 * Built a Go pattern guide indexed by problem, with every excerpt checked against working code, plus agent skills and hooks that stop an agent before it breaks a rule. Stack: Golang, Bash, Python.
 
-### [git-remote-nostr](https://github.com/gugabfigueiredo/git-remote-nostr) — One Address for a Repository, Wherever It Is Hosted
-Developers should be able to change where their code is hosted without losing the people who depend on it. The goal is a single address, published on an open network under the author's own key, that keeps working when the host behind it changes.
+### Local AI Stack — Coding Agents on a Laptop
+An agent should be judged by what it gets right, not by what it says is done. The goal is to find out how far a small model can be trusted with real coding work, and which tools and rules help it. A private, ongoing exploration.
 
-* Built a Git remote helper that finds a repository through Nostr, so that standard clone, fetch and push commands work without the user knowing which service hosts the code. Stack: Golang, Git, Nostr, SSH, Docker.
+* Specified a setup that runs coding agents on a laptop with a 6 GB GPU, choosing models, context sizes and agent tools to fit the hardware, and built a CLI to start, stop and check it. Stack: Bash, Docker, llama.cpp, Goose, Aider.
+
+* Built a test runner that gives agents sealed copies of coding tasks and scores the results with tests they never see, so that models, tools and rules can be compared on evidence. Stack: Python, Bash, Golang.
 
 
 ## EDUCATION AND CERTIFICATES
