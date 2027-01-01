@@ -2,6 +2,7 @@
 import { verifyEvent } from "nostr-tools/pure";
 
 export const PROFILE = 0;
+export const NOTE = 1;
 export const DELETION = 5;
 export const RELAY_LIST = 10002;
 export const ARTICLE = 30023;
@@ -53,6 +54,13 @@ export class Author {
       .sort((a, b) => b.published - a.published);
   }
 
+  // Short posts and replies, newest first.
+  notes() {
+    return this.#newestFirst(NOTE)
+      .filter((event) => !this.#isDeleted(event))
+      .map((event) => ({ id: event.id, at: event.created_at, text: event.content.trim(), replyTo: parent(event) }));
+  }
+
   #isDeleted(event) {
     const address = `${event.kind}:${event.pubkey}:${tag(event, "d")}`;
     return this.#newestFirst(DELETION).some((deletion) =>
@@ -71,6 +79,13 @@ export class Author {
 }
 
 const tag = (event, name) => event.tags.find((t) => t[0] === name)?.[1]?.trim() ?? "";
+
+// The note this one answers (NIP-10): marked "reply", else "root", else the last unmarked one.
+function parent(event) {
+  const tags = event.tags.filter((t) => t[0] === "e" && /^[0-9a-f]{64}$/.test(t[1]));
+  const marked = (marker) => tags.find((t) => t[3] === marker);
+  return (marked("reply") ?? marked("root") ?? tags.findLast((t) => !t[3]))?.[1] ?? "";
+}
 
 function article(event) {
   const published = Number(tag(event, "published_at"));

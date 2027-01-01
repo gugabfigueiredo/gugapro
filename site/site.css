@@ -430,6 +430,52 @@ details[open] > summary p {
     text-align: left;
 }
 
+/* Notes */
+.notes {
+    padding-bottom: 4rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+}
+
+.notes:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 3px;
+}
+
+.notes ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.notes li {
+    margin: 0;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.notes li:first-child {
+    padding-top: 0;
+}
+
+.notes li div {
+    color: var(--muted);
+    font-size: 0.8125rem;
+}
+
+.notes li div a {
+    color: inherit;
+}
+
+.notes li p {
+    margin: 0.2rem 0 0;
+    white-space: pre-wrap;
+}
+
+.notes button {
+    margin-top: 1rem;
+}
+
 /* Wide screens: the profile and preview stay in place and the posts scroll. On a low screen
    the preview scrolls by itself, so the button is always in view. */
 @media (min-width: 56rem) {
@@ -465,5 +511,33 @@ details[open] > summary p {
 
     .landing main {
         padding-top: 2.5rem;
+    }
+
+    .notes {
+        grid-column: 2;
+    }
+}
+
+/* Room for a third column: the notes stay in place and scroll while the pointer is over them. */
+@media (min-width: 78rem) {
+    .columns {
+        max-width: 88rem;
+        grid-template-columns: 18rem minmax(0, 1fr) 18rem;
+        gap: 3rem;
+    }
+
+    .landing h1 {
+        font-size: 1.2rem;
+    }
+
+    .notes {
+        position: sticky;
+        top: 0;
+        grid-column: auto;
+        max-height: 100vh;
+        padding: 2.5rem 0.75rem 1.5rem 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
     }
 }

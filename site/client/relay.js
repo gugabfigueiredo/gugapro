@@ -3,10 +3,12 @@ const SUBSCRIPTION = "site";
 const MAX_EVENTS = 500;
 
 // Resolves to true when the relay answered in full. Never rejects: a broken relay is ignored.
-export function readRelay(url, filters, onEvent, timeout = 6000) {
+// With onLive the connection stays open, and onLive is called after each event that comes later.
+export function readRelay(url, filters, onEvent, { timeout = 6000, onLive } = {}) {
   return new Promise((resolve) => {
     let socket;
     let received = 0;
+    let live = false;
     const finish = (answered) => {
       clearTimeout(timer);
       if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(["CLOSE", SUBSCRIPTION]));
@@ -32,8 +34,15 @@ export function readRelay(url, filters, onEvent, timeout = 6000) {
         return;
       }
       if (!Array.isArray(message) || message[1] !== SUBSCRIPTION) return;
-      if (message[0] === "EVENT" && received++ < MAX_EVENTS) onEvent(message[2]);
-      if (message[0] === "EOSE") finish(true);
+      if (message[0] === "EVENT" && received++ < MAX_EVENTS) {
+        onEvent(message[2]);
+        if (live) onLive();
+      }
+      if (message[0] === "EOSE" && onLive) {
+        live = true;
+        clearTimeout(timer);
+        resolve(true);
+      } else if (message[0] === "EOSE") finish(true);
       if (message[0] === "CLOSED") finish(false);
     };
   });
