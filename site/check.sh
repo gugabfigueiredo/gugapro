@@ -28,8 +28,10 @@ missing=$(comm -23 \
 grep -qE "href=\"(\.\./)?$pdf\"" "$resume" || fail "the resume page does not link to the PDF"
 
 while IFS= read -r page; do
+    grep -qE "href=\"(\.\./)?site\.css\?v=$(sha256sum "$out/site.css" | cut -c1-12)\"" "$page" ||
+        fail "$page does not name the current version of the styles"
     # Only our own client may run, and only from a file.
-    if grep -vE '^<script type="module" src="(\.\./)?client\.js"></script>$' "$page" | grep -qi '<script'; then
+    if grep -vE '^<script type="module" src="(\.\./)?client\.js\?v=[0-9a-f]{12}"></script>$' "$page" | grep -qi '<script'; then
         fail "$page has a script that is not the client"
     fi
     if grep -qiE '(href|src)="/' "$page"; then

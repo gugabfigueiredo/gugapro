@@ -304,8 +304,8 @@ const squares = (document, box) => [...document.querySelectorAll(`.${box} i`)].m
 test("the Git activity shows GitHub by week and by month, without any script", () => {
   const { document } = new JSDOM(draw(weeks)).window;
   assert.deepEqual(squares(document, "weeks"), [
-    "l3 Week of 22 February 2026: 3 on GitHub", "l4 Week of 1 March 2026: 6 on GitHub", "l0 Week of 8 March 2026: nothing public",
-    "l0 Week of 15 March 2026: nothing public", "l2 Week of 22 March 2026: 1 on GitHub",
+    "l3 Week of 22 February 2026: 3 on GitHub", "l4 Week of 1 March 2026: 6 on GitHub", "l0 Week of 8 March 2026: no activity",
+    "l0 Week of 15 March 2026: no activity", "l2 Week of 22 March 2026: 1 on GitHub",
   ]);
   assert.deepEqual(squares(document, "months"), ["l2 February 2026: 3 on GitHub", "l4 March 2026: 7 on GitHub"]);
   assert.deepEqual([...document.querySelectorAll(".weeks small")].map((s) => s.textContent), ["Mar"]);
@@ -322,7 +322,7 @@ test("the Git activity adds my Git events from Nostr, and nothing else", async (
   const document = await open(boardPage([server.url]));
   assert.deepEqual(squares(document, "weeks").slice(1), [
     "l4 nostr Week of 1 March 2026: 6 on GitHub, 2 on Nostr", "l0 nostr Week of 8 March 2026: 1 on Nostr",
-    "l0 Week of 15 March 2026: nothing public", "l2 Week of 22 March 2026: 1 on GitHub",
+    "l0 Week of 15 March 2026: no activity", "l2 Week of 22 March 2026: 1 on GitHub",
   ]);
   const key = document.querySelector("[data-nostr-key]");
   assert.deepEqual([key.hidden, key.href], [false, `https://njump.me/${npubEncode(me)}`]);
