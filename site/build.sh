@@ -20,6 +20,16 @@ args=(
     --variable pdf="$pdf" --variable initials=GF
 )
 
+# The board stays out of the published files: it becomes part of the pages.
+BOARD=$(mktemp)
+export BOARD
+trap 'rm -f "$BOARD"' EXIT
+if [[ $out == _sample ]]; then
+    node site/board.js --sample >"$BOARD"
+else
+    GITHUB_TOKEN=${GITHUB_TOKEN:-$(gh auth token)} node site/board.js >"$BOARD"
+fi
+
 identity=
 if [[ $out == _sample ]]; then
     identity=$(node site/sample.js "$out/sample.json")
@@ -29,15 +39,16 @@ elif [[ -f site/nostr.json ]]; then
 fi
 
 if [[ -z $identity ]]; then
-    pandoc README.md -o "$out/index.html" --template=site/template.html "${args[@]}"
+    pandoc README.md -o "$out/index.html" --template=site/template.html "${args[@]}" --lua-filter=site/board.lua
 else
     { read -r pubkey; read -r npub; read -r relays || true; } <<<"$identity"
     args+=(--variable pubkey="$pubkey" --variable npub="$npub" --variable relays="$relays")
     site/node_modules/.bin/esbuild site/client/main.js --bundle --minify --format=esm \
         --target=es2022 --log-level=warning --outfile="$out/client.js"
     mkdir "$out/resume"
-    pandoc README.md -o "$out/resume/index.html" --template=site/template.html "${args[@]}" --variable root=../
-    pandoc README.md -o "$out/index.html" --template=site/landing.html "${args[@]}" --lua-filter=site/preview.lua
+    pandoc README.md -o "$out/resume/index.html" --template=site/template.html "${args[@]}" --lua-filter=site/board.lua --variable root=../
+    pandoc README.md -o "$out/index.html" --template=site/landing.html "${args[@]}" --lua-filter=site/preview.lua \
+        --variable board="$(<"$BOARD")"
 fi
 
 site/check.sh "$out"

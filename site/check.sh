@@ -41,6 +41,8 @@ while IFS= read -r page; do
     if [[ $out != _sample ]] && grep -q 'data-sample' "$page"; then
         fail "$page shows sample posts"
     fi
+    weeks=$(grep -c '<i class="l[0-4]"[^>]*data-name="Week of' "$page" || true)
+    ((weeks >= 52 && weeks <= 54)) || fail "the Git activity on $page has $weeks weeks, expected a year"
 done < <(find "$out" -name '*.html')
 
 if [[ -f $out/client.js ]]; then

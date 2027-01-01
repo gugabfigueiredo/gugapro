@@ -1,5 +1,6 @@
 // Puts a profile and articles on the page. Plain fields are only ever set as text.
-import { neventEncode } from "nostr-tools/nip19";
+import { neventEncode, npubEncode } from "nostr-tools/nip19";
+import { describe } from "./square.js";
 import { firstParagraph, render } from "./markdown.js";
 
 const PAGE = 10;
@@ -124,6 +125,23 @@ export class Feed {
     body.append(close);
     el.append(body);
   }
+}
+
+// Marks the weeks and months with Git activity on Nostr, on top of what GitHub shows.
+export function showGitDays(document, activity, pubkey) {
+  let any = false;
+  for (const square of document.querySelectorAll("[data-board] [data-from]")) {
+    const { from, days, count, name } = square.dataset;
+    const first = Date.parse(from) / 86400_000;
+    let nostr = 0;
+    for (let day = first; day < first + Number(days); day++) nostr += activity.get(day) ?? 0;
+    any ||= nostr > 0;
+    square.classList.toggle("nostr", nostr > 0);
+    square.title = describe(name, Number(count), nostr);
+  }
+  const key = document.querySelector("[data-nostr-key]");
+  key.href = `https://njump.me/${npubEncode(pubkey)}`;
+  key.hidden = !any;
 }
 
 const LINK = /\bhttps?:\/\/[^\s<>"]+|\bnostr:(?:npub|nprofile|note|nevent|naddr)1[a-z0-9]+/g;

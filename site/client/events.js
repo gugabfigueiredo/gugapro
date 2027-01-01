@@ -6,6 +6,8 @@ export const NOTE = 1;
 export const DELETION = 5;
 export const RELAY_LIST = 10002;
 export const ARTICLE = 30023;
+// NIP-34: patches, pull requests and their updates, issues, status changes, repositories and their state.
+export const GIT = [1617, 1618, 1619, 1621, 1630, 1631, 1632, 1633, 30617, 30618];
 
 export class Author {
   #events = new Map();
@@ -52,6 +54,17 @@ export class Author {
       .filter((event) => !this.#isDeleted(event))
       .map(article)
       .sort((a, b) => b.published - a.published);
+  }
+
+  // How many Git events were signed on each day, in UTC.
+  gitDays() {
+    const days = new Map();
+    for (const event of this.#events.values()) {
+      if (!GIT.includes(event.kind) || this.#isDeleted(event)) continue;
+      const day = Math.floor(event.created_at / 86400);
+      days.set(day, (days.get(day) ?? 0) + 1);
+    }
+    return days;
   }
 
   // Short posts and replies, newest first.
