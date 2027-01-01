@@ -73,5 +73,9 @@ li {
     margin-bottom: 3px;
 }
 
+li p {
+    margin: 0 0 4px;
+}
+
 /* Specific tweak for the contact info block at the top if possible,
    otherwise it just inherits standard p styling which is fine. */
