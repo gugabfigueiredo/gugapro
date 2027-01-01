@@ -13,7 +13,12 @@ rm -rf "$out"
 mkdir "$out"
 cp site/site.css "$pdf" "$out/"
 
+# In the address of the styles and the client, so that a browser never pairs a new page with
+# an old copy: GitHub Pages lets it keep files for ten minutes.
+version() { sha256sum "$1" | cut -c1-12; }
+
 args=(
+    --variable css-version="$(version site/site.css)"
     -f markdown+autolink_bare_uris --section-divs --lua-filter=site/headings.lua
     --metadata pagetitle="Luiz Gustavo Borges de Figueiredo, Senior Software Engineer"
     --metadata description="Senior software engineer in Copenhagen, working with Go, distributed systems and agentic engineering."
@@ -45,6 +50,7 @@ else
     args+=(--variable pubkey="$pubkey" --variable npub="$npub" --variable relays="$relays")
     site/node_modules/.bin/esbuild site/client/main.js --bundle --minify --format=esm \
         --target=es2022 --log-level=warning --outfile="$out/client.js"
+    args+=(--variable js-version="$(version "$out/client.js")")
     mkdir "$out/resume"
     pandoc README.md -o "$out/resume/index.html" --template=site/template.html "${args[@]}" --lua-filter=site/board.lua --variable root=../
     pandoc README.md -o "$out/index.html" --template=site/landing.html "${args[@]}" --lua-filter=site/preview.lua \

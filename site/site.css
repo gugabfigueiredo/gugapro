@@ -194,6 +194,15 @@ a:focus-visible {
     padding-left: 2.875rem;
 }
 
+/* With GitHub alone there are no colours to tell apart: its logo is enough. */
+.board:has([data-nostr-key][hidden]) {
+    padding-left: 1.625rem;
+}
+
+.board:has([data-nostr-key][hidden]) .key i {
+    display: none;
+}
+
 /* Which colour is which: a square and a logo for each network. */
 .key {
     position: absolute;
