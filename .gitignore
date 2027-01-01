@@ -6,3 +6,9 @@
 !.gitignore
 !style.css
 !mise.toml
+
+# The public site
+!site/
+!site/**
+!.github/
+!.github/**
