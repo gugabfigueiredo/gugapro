@@ -4,6 +4,8 @@ on:
   push:
     branches: [master]
   pull_request:
+  schedule:
+    - cron: "17 4 * * *" # Refreshes the Git board.
   workflow_dispatch:
 
 permissions:
@@ -19,6 +21,8 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y weasyprint poppler-utils fonts-liberation
       - name: Build and check
         run: mise run site
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: _site

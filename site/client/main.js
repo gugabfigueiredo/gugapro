@@ -1,6 +1,6 @@
-import { ARTICLE, Author, DELETION, NOTE, PROFILE, RELAY_LIST } from "./events.js";
+import { ARTICLE, Author, DELETION, GIT, NOTE, PROFILE, RELAY_LIST } from "./events.js";
 import { readRelay } from "./relay.js";
-import { Feed, Notes, showProfile, showStatus } from "./view.js";
+import { Feed, Notes, showGitDays, showProfile, showStatus } from "./view.js";
 
 const MAX_EXTRA_RELAYS = 4;
 const normal = (url) => new URL(url).href;
@@ -26,11 +26,13 @@ export async function start(window) {
       else if (address() === slug) window.history.replaceState(null, "", window.location.pathname);
     });
   const noteList = document.querySelector("[data-notes]") && new Notes(document);
+  const board = document.querySelector("[data-board]");
   let state = "loading";
   let wanted = address();
 
   const show = () => {
     showProfile(document, author.profile());
+    if (board) showGitDays(document, author.gitDays(), pubkey);
     if (!feed) return;
     const articles = author.articles();
     feed.show(articles);
@@ -63,10 +65,15 @@ export async function start(window) {
   } else {
     const filters = [
       { authors: [pubkey], kinds: [PROFILE, RELAY_LIST] },
-      { authors: [pubkey], kinds: [ARTICLE], limit: 200 },
       { authors: [pubkey], kinds: [DELETION], limit: 200 },
-      { authors: [pubkey], kinds: [NOTE], limit: 100 },
     ];
+    // Each page asks for what it shows.
+    if (feed) filters.push({ authors: [pubkey], kinds: [ARTICLE], limit: 200 });
+    if (noteList) filters.push({ authors: [pubkey], kinds: [NOTE], limit: 100 });
+    if (board) {
+      const since = Date.parse(board.dataset.since) / 1000;
+      filters.push({ authors: [pubkey], kinds: GIT, since, limit: 500 });
+    }
     const read = (url) =>
       // Kept open, so that something published now appears without a reload.
       readRelay(url, filters, (event) => author.add(event), { onLive: show }).then((ok) => {

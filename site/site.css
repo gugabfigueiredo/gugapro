@@ -6,6 +6,12 @@
     --muted: #5d626b;
     --line: #dcddd8;
     --link: #1f5a8a;
+    --l0: #ebebe7;
+    --l1: #cddae4;
+    --l2: #a4bdd0;
+    --l3: #7297b5;
+    --l4: #45739a;
+    --nostr: #b98a5a;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -16,6 +22,12 @@
         --muted: #9aa0aa;
         --line: #30343a;
         --link: #8abdea;
+        --l0: #22252a;
+        --l1: #2b3b49;
+        --l2: #3b566d;
+        --l3: #547a98;
+        --l4: #7da3c2;
+        --nostr: #c2966a;
     }
 }
 
@@ -172,6 +184,121 @@ a:focus-visible {
 
 .intro p {
     margin: 0;
+}
+
+/* Git activity: one line. The less room, the fewer month names; on a phone, a square a month. */
+.board {
+    container-type: inline-size;
+    position: relative;
+    margin-top: 1rem;
+    padding-left: 2.875rem;
+}
+
+/* Which colour is which: a square and a logo for each network. */
+.key {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    display: grid;
+    gap: 0.15rem;
+}
+
+.key a {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.key a[hidden] {
+    display: none;
+}
+
+.key i {
+    width: 0.625rem;
+}
+
+.key svg {
+    width: 0.9375rem;
+    height: 0.9375rem;
+    fill: light-dark(#000, #fff);
+}
+
+.weeks,
+.months {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    align-items: end;
+    gap: 2px;
+    padding: 1.25rem 0 0.25rem;
+}
+
+.board .months {
+    display: none;
+}
+
+.weeks > span,
+.months > span {
+    position: relative;
+}
+
+.board small {
+    position: absolute;
+    bottom: calc(100% + 3px);
+    left: 0;
+    color: var(--muted);
+    font-size: 0.6875rem;
+    line-height: 1.4;
+}
+
+.board i {
+    display: block;
+    aspect-ratio: 1;
+    border-radius: 2px;
+}
+
+.board span i:hover {
+    outline: 2px solid var(--muted);
+}
+
+@container (max-width: 34rem) {
+    .weeks > .second small {
+        display: none;
+    }
+}
+
+@container (max-width: 24rem) {
+    .board .weeks {
+        display: none;
+    }
+
+    .board .months {
+        display: grid;
+        gap: 4px;
+    }
+
+    .months i {
+        aspect-ratio: auto;
+        height: 0.75rem;
+    }
+
+    .months > .second small {
+        display: none;
+    }
+}
+
+.l0 { background: var(--l0); }
+.l1 { background: var(--l1); }
+.l2 { background: var(--l2); }
+.l3 { background: var(--l3); }
+.l4 { background: var(--l4); }
+
+.nostr {
+    box-shadow: inset 0 0 0 1.5px var(--nostr);
+}
+
+.l0.nostr {
+    background: var(--nostr);
 }
 
 /* Landing page */

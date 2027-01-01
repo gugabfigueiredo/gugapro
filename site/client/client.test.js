@@ -4,6 +4,7 @@ import { JSDOM } from "jsdom";
 import { npubEncode, nsecEncode } from "nostr-tools/nip19";
 import { finalizeEvent, generateSecretKey, getPublicKey } from "nostr-tools/pure";
 import { WebSocketServer } from "ws";
+import { draw } from "../board.js";
 import { parse } from "../config.js";
 import { Author } from "./events.js";
 import { start } from "./main.js";
@@ -285,6 +286,55 @@ test("more notes open in steps, and an empty or failed column says so", async ()
   const text = (document) => document.querySelector("[data-notes-status]").textContent;
   assert.equal(text(await open(page([(await serving()).url]))), "No notes yet.");
   assert.equal(text(await open(page(["ws://127.0.0.1:1"]))), "The notes could not be loaded right now.");
+});
+
+const week = (date, ...counts) => ({
+  contributionDays: counts.map((contributionCount, i) => ({ date: new Date(Date.parse(date) + i * 86400_000).toISOString().slice(0, 10), contributionCount })),
+});
+const weeks = [week("2026-02-22", 0, 0, 0, 0, 0, 3, 0), week("2026-03-01", 4, 0, 2, 0, 0, 0, 0), week("2026-03-08", 0), week("2026-03-15", 0), week("2026-03-22", 1)];
+const at = (date) => Date.parse(`${date}T12:00:00Z`) / 1000;
+const boardPage = (relays) => {
+  const window = page(relays);
+  window.document.querySelectorAll("[data-feed], [data-notes]").forEach((el) => el.remove());
+  window.document.body.insertAdjacentHTML("beforeend", draw(weeks));
+  return window;
+};
+const squares = (document, box) => [...document.querySelectorAll(`.${box} i`)].map((s) => `${s.className} ${s.title}`);
+
+test("the Git activity shows GitHub by week and by month, without any script", () => {
+  const { document } = new JSDOM(draw(weeks)).window;
+  assert.deepEqual(squares(document, "weeks"), [
+    "l3 Week of 22 February 2026: 3 on GitHub", "l4 Week of 1 March 2026: 6 on GitHub", "l0 Week of 8 March 2026: nothing public",
+    "l0 Week of 15 March 2026: nothing public", "l2 Week of 22 March 2026: 1 on GitHub",
+  ]);
+  assert.deepEqual(squares(document, "months"), ["l2 February 2026: 3 on GitHub", "l4 March 2026: 7 on GitHub"]);
+  assert.deepEqual([...document.querySelectorAll(".weeks small")].map((s) => s.textContent), ["Mar"]);
+  assert.throws(() => draw([{ contributionDays: [{ date: '"><script>', contributionCount: 1 }] }]), /not a date/);
+});
+
+test("the Git activity adds my Git events from Nostr, and nothing else", async () => {
+  const gone = sign(1617, "deleted patch", at("2026-03-16"));
+  const server = await serving(
+    sign(1617, "first day", at("2026-03-01")), sign(1618, "last day", at("2026-03-07")), sign(1621, "issue", at("2026-03-08")),
+    sign(1, "a note", at("2026-03-22")), gone, sign(5, "", at("2026-03-23"), [["e", gone.id]]),
+    sign(1617, "theirs", at("2026-03-22"), [], generateSecretKey()), sign(1617, "outside the year", 1),
+  );
+  const document = await open(boardPage([server.url]));
+  assert.deepEqual(squares(document, "weeks").slice(1), [
+    "l4 nostr Week of 1 March 2026: 6 on GitHub, 2 on Nostr", "l0 nostr Week of 8 March 2026: 1 on Nostr",
+    "l0 Week of 15 March 2026: nothing public", "l2 Week of 22 March 2026: 1 on GitHub",
+  ]);
+  const key = document.querySelector("[data-nostr-key]");
+  assert.deepEqual([key.hidden, key.href], [false, `https://njump.me/${npubEncode(me)}`]);
+  assert.deepEqual(squares(document, "months"), ["l2 February 2026: 3 on GitHub", "l4 nostr March 2026: 7 on GitHub, 3 on Nostr"]);
+  const kinds = server.sent.find((m) => m[0] === "REQ").slice(2).flatMap((f) => f.kinds);
+  assert.equal(kinds.includes(1) || kinds.includes(30023), false);
+});
+
+test("with every relay down the Git activity keeps GitHub", async () => {
+  const document = await open(boardPage(["ws://127.0.0.1:1"]));
+  assert.equal(squares(document, "weeks")[1], "l4 Week of 1 March 2026: 6 on GitHub");
+  assert.equal(document.querySelector("[data-nostr-key]").hidden, true);
 });
 
 test("long feeds open in steps", async () => {

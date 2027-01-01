@@ -1,6 +1,6 @@
 // Reads from one relay. It only ever sends REQ and CLOSE.
 const SUBSCRIPTION = "site";
-const MAX_EVENTS = 500;
+const MAX_EVENTS = 1200;
 
 // Resolves to true when the relay answered in full. Never rejects: a broken relay is ignored.
 // With onLive the connection stays open, and onLive is called after each event that comes later.

@@ -64,6 +64,7 @@ const events = [
   ...NOTES.map(([content, marker], i) =>
     sign(1, content, now - 600 - i * 0.6 * DAY, marker ? [["e", "a".repeat(64), "", marker]] : []),
   ),
+  ...Array.from({ length: 12 }, (_, i) => sign(1617, `Sample patch ${i}`, now - i * i * 2 * DAY)),
 ];
 writeFileSync(process.argv[2], JSON.stringify(events));
 const pubkey = getPublicKey(key);
