@@ -8,17 +8,19 @@ Copenhagen, Denmark | gugabfigueiredo@gmail.com
 ## WORK EXPERIENCE
 
 ### Senior Software Engineer, Dreamdata.io - 09/2023 – Present – Copenhagen, Denmark
-B2B revenue-attribution platform connecting and modeling customer-journey data across marketing and sales.
+[Dreamdata](https://dreamdata.io) is an agentic B2B attribution platform: it unifies marketing and sales data into account-based customer journeys, answers questions about them through an AI analytics agent and an MCP server, and activates them as ad audiences and buying signals.
 
-* Senior Engineer on the Sources & Destinations team, owning the integration platform that connects customers' marketing and sales tools across 20+ integrations spanning multiple projects for attribution and activation.
+Senior engineer on the team responsible for 20+ integrations between the Dreamdata Platform and the marketing and sales tools its customers use.
 
-* Drove integration migrations and refactors through agentic workflows, authoring reusable, tested agent skills that codified the team's migration and validation process.
+* Led a security-critical change from design to general release, working across backend, frontend and customer-facing teams, and opened the product to companies with stricter requirements. Stack: Golang, TypeScript, React.js, OAuth 2.0 (PKCE, DPoP).
 
-* Migrated and standardized integrations onto a shared Go framework, cutting per-connector boilerplate and easing onboarding of new sources.
+* Helped modernize legacy systems in production by moving them onto one shared framework, reducing what the team has to maintain and the work needed to extend it. Stack: Golang, Python, Temporal, Kubernetes, PostgreSQL, BigQuery, GCP.
 
-* Built diagnostic and validation tooling — automating pre-flight checks, migration validation, and production issue triage — while improving automation and self-service customization for customers.
+* Traced recurring failures to their root causes and made them clear to the people affected, replacing generic error messages with the actual cause across several major integrations. Stack: Golang, Temporal.
 
-* Main stack: Golang, Python, Kubernetes, Temporal, BigQuery, PostgreSQL, GCP — with agentic coding (Claude, Gemini) as a daily engineering practice.
+* Turned individual know-how into alerting and tooling the whole team can use, cutting the time to notice a widespread failure from the next day to within the hour, and most of the manual steps needed to investigate one. Stack: Grafana, Loki, Temporal, BigQuery, Bash, Claude Code skills.
+
+* Onboarded a new engineer and scoped work they could own, with customer-facing improvements shipped within their first month.
 
 ### Software Engineer, NewFire Global Partners - 02/2023 – 07/2023 – Rio de Janeiro, Brazil
 
@@ -35,18 +37,20 @@ B2B revenue-attribution platform connecting and modeling customer-journey data a
 
 ## PROJECTS
 
-### Local-First AI Coding Agent Stack — Personal Project
-A self-hosted, multi-agent coding system running entirely on consumer hardware with no cloud dependencies — built and shipped through its own agent task board, to deepen the agentic engineering practice I apply day to day.
+### [area21](https://github.com/gugabfigueiredo/area21) — Test Lab for Bitcoin, Lightning and Nostr
+Software that moves money should meet failure in a lab before it meets users. The goal is to put any relay, client or wallet through realistic, hostile conditions before release. In open beta.
 
-* Designed and built TypeScript bridges connecting a task board (Paperclip) to coding agents (Aider, Goose) and a local inference server — async subprocess management, a mutex serializing GPU access across agents, session persistence, retry logic, and structured JSON logging, covered by unit tests.
+* Built a CLI that starts isolated, disposable labs of real nodes, wallets and relays, checks payments end to end, and injects faults such as a hostile relay or a stopped node. Stack: Golang, Kubernetes, Grafana, Bitcoin Core, Lightning.
 
-* Ran four interchangeable inference backends (llama.cpp/CUDA, vLLM, Ollama, Colibrì) behind one OpenAI-compatible interface with model auto-detection, and fit a 30B MoE model at 32K context into 6 GB of VRAM through Q4 KV-cache quantization and selective expert offloading.
+### [gg-stack](https://github.com/gugabfigueiredo/gg-stack) — Engineering Guide for People and Agents
+The same problems come back in every project, and each time someone solves them again. The goal is to make a proven solution easy to find and safe to apply, for a person or an agent.
 
-* Built a benchmark harness — Aider Polyglot, SWE-bench Verified, and a context-recall suite — with a dashboard that flags regressions between model and inference-config changes; a separate token-budget audit cut per-task agent context by 35–45%.
+* Built a Go pattern guide indexed by problem, with every excerpt checked against working code, plus agent skills and hooks that stop an agent before it breaks a rule. Stack: Golang, Bash, Python.
 
-* Built and published supporting agent tooling around this practice — including an agent-agnostic SemVer tagging skill (installable across Claude Code, Cursor, Aider, and Windsurf) and a DuckDB pipeline that benchmarks coding-agent throughput, cost, and skill adoption.
+### [git-remote-nostr](https://github.com/gugabfigueiredo/git-remote-nostr) — One Address for a Repository, Wherever It Is Hosted
+Developers should be able to change where their code is hosted without losing the people who depend on it. The goal is a single address, published on an open network under the author's own key, that keeps working when the host behind it changes.
 
-* Stack: TypeScript, Python, Bash, Docker/CUDA, llama.cpp, vLLM, Aider, Goose
+* Built a Git remote helper that finds a repository through Nostr, so that standard clone, fetch and push commands work without the user knowing which service hosts the code. Stack: Golang, Git, Nostr, SSH, Docker.
 
 
 ## EDUCATION AND CERTIFICATES
@@ -56,18 +60,14 @@ A self-hosted, multi-agent coding system running entirely on consumer hardware w
 
 ## TECHNICAL SKILLS
 
-**Production**: Go, Python, SQL, JS, HTML, CSS, React.js
+**Production**: Go, Python, SQL, JS, TypeScript, HTML, CSS, React.js
 
-**Professional**: Docker, Kubernetes, PostgreSQL, MongoDB, BigQuery, Temporal, AWS, GCP, Terraform, CI/CD
+**Professional**: Docker, Kubernetes, PostgreSQL, MongoDB, BigQuery, Temporal, AWS, GCP, Terraform, Grafana, OAuth 2.0, CI/CD
 
-**Agentic Engineering**: Claude Code, Agent Skills, MCP, multi-agent orchestration, local LLM inference
+**Agentic Engineering**: Claude Code, Agent Skills, guardrail hooks, MCP, multi-agent orchestration, local LLM inference
 
-**Exploring**: Bitcoin, Nostr
+**Exploring**: Bitcoin, Lightning, Nostr
 
 
 ## LANGUAGES
-* English - Fluent
-* Japanese - Basic
-* Spanish - Basic
-* Danish - Basic
-* Portuguese - Native
+English (fluent), Portuguese (native), Japanese, Spanish and Danish (basic)
