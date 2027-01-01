@@ -1,29 +1,57 @@
 #!/usr/bin/env bash
-# Checks the built site in _site/ before it is published.
+# Checks a built site, _site/ unless another directory is given, before it is published.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+out=${1:-_site}
 pdf=Luiz-Gustavo-Figueiredo-CV.pdf
 fail() { echo "FAIL: $1" >&2; exit 1; }
 
-for f in index.html site.css "$pdf"; do
-    [[ -s _site/$f ]] || fail "_site/$f is missing or empty"
-done
+expected=(index.html site.css "$pdf")
+resume=$out/index.html
+if [[ -f $out/client.js ]]; then
+    expected+=(client.js resume/index.html)
+    resume=$out/resume/index.html
+fi
+[[ $out == _sample ]] && expected+=(sample.json)
 
-extra=$(find _site -type f ! -name index.html ! -name site.css ! -name "$pdf")
+for f in "${expected[@]}"; do
+    [[ -s $out/$f ]] || fail "$out/$f is missing or empty"
+done
+extra=$(comm -13 <(printf '%s\n' "${expected[@]}" | sort) <(cd "$out" && find . -type f | sed 's|^\./||' | sort))
 [[ -z $extra ]] || fail "unexpected files would be published: $extra"
 
 missing=$(comm -23 \
     <(pandoc README.md -t plain --wrap=none | sed 's/^ *//' | sort -u) \
-    <(pandoc _site/index.html -t plain --wrap=none | sed 's/^ *//' | sort -u))
-[[ -z $missing ]] || fail "README text missing from the page: $missing"
+    <(pandoc "$resume" -t plain --wrap=none | sed 's/^ *//' | sort -u))
+[[ -z $missing ]] || fail "README text missing from the resume page: $missing"
+grep -qE "href=\"(\.\./)?$pdf\"" "$resume" || fail "the resume page does not link to the PDF"
 
-grep -q "href=\"$pdf\"" _site/index.html || fail "the page does not link to the PDF"
-if grep -qiE '<script|(href|src)="/' _site/index.html; then
-    fail "the page has a script, or a path that breaks under /gugapro/"
+while IFS= read -r page; do
+    # Only our own client may run, and only from a file.
+    if grep -vE '^<script type="module" src="(\.\./)?client\.js"></script>$' "$page" | grep -qi '<script'; then
+        fail "$page has a script that is not the client"
+    fi
+    if grep -qiE '(href|src)="/' "$page"; then
+        fail "$page has a path that breaks under /gugapro/"
+    fi
+    if [[ -f $out/client.js ]] && ! grep -q 'Content-Security-Policy' "$page"; then
+        fail "$page has no content security policy"
+    fi
+    if [[ $out != _sample ]] && grep -q 'data-sample' "$page"; then
+        fail "$page shows sample posts"
+    fi
+done < <(find "$out" -name '*.html')
+
+if [[ -f $out/client.js ]]; then
+    grep -q 'href="resume/"' "$out/index.html" || fail "the landing page does not link to the resume"
+    text=$(tr '\n' ' ' <"$out/index.html" | sed 's/<[^>]*>//g')
+    while IFS= read -r heading; do
+        [[ $text == *"$heading"* ]] || fail "missing from the preview: $heading"
+    done < <(grep -oP '^### \K(Senior )?Software[^-]*(?= -)|^### \[\K[^]]+' README.md)
 fi
 
-pages=$(pdfinfo "_site/$pdf" | awk '/^Pages:/ {print $2}')
+pages=$(pdfinfo "$out/$pdf" | awk '/^Pages:/ {print $2}')
 [[ $pages == 2 ]] || fail "the PDF has $pages pages, expected 2"
 
-echo "OK: page complete, PDF has 2 pages"
+echo "OK: $out is complete, PDF has 2 pages"

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src https: data:; connect-src $if(sample)$'self'$else$wss:$endif$; base-uri 'none'; form-action 'none'">
+<title>$pagetitle$</title>
+<meta name="description" content="$description$">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="$pagetitle$">
+<meta property="og:description" content="$description$">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="site.css">
+<script type="module" src="client.js"></script>
+</head>
+<body class="landing" data-pubkey="$pubkey$" data-relays="$relays$"$if(sample)$ data-sample="$sample$"$endif$>
+$if(sample)$
+<p class="banner">Sample profile and posts, made up for this preview.</p>
+$endif$
+<div class="columns">
+<div class="side">
+<section class="profile" data-profile>
+<div class="who">
+<div class="avatar" data-avatar aria-hidden="true">$initials$</div>
+<h1>$name$</h1>
+</div>
+$contact$
+<p data-about hidden></p>
+$if(sample)$$else$
+<p><a href="https://njump.me/$npub$">Follow me on Nostr</a></p>
+$endif$
+</section>
+<section class="preview" aria-label="Resume preview">
+$body$
+</section>
+<a class="button" href="resume/">Full profile and resume</a>
+</div>
+<main>
+<h2 class="label">Posts</h2>
+<p data-status role="status" hidden></p>
+<noscript><p>Posts are read from Nostr by your browser, which needs JavaScript.</p></noscript>
+<div data-feed></div>
+</main>
+</div>
+</body>
+</html>

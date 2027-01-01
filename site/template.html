@@ -9,11 +9,29 @@
 <meta property="og:type" content="profile">
 <meta property="og:title" content="$pagetitle$">
 <meta property="og:description" content="$description$">
+$if(pubkey)$
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src https: data:; connect-src $if(sample)$'self'$else$wss:$endif$; base-uri 'none'; form-action 'none'">
+<script type="module" src="$root$client.js"></script>
+$endif$
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="$root$site.css">
 </head>
-<body>
-<header><a href="$pdf$">Download as PDF</a></header>
+<body$if(pubkey)$ data-pubkey="$pubkey$" data-relays="$relays$"$if(sample)$ data-sample="$root$$sample$"$endif$$endif$>
+$if(sample)$
+<p class="banner">Sample profile, made up for this preview.</p>
+$endif$
+<header>
+$if(pubkey)$
+<a href="$root$">Home</a>
+$endif$
+<a href="$root$$pdf$">Download as PDF</a>
+</header>
+$if(pubkey)$
+<section class="profile intro" data-profile>
+<div class="avatar" data-avatar aria-hidden="true">$initials$</div>
+<p data-about hidden></p>
+</section>
+$endif$
 <main>
 $body$
 </main>
