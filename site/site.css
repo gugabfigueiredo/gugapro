@@ -41,7 +41,13 @@ main {
 header {
     padding-top: 1.25rem;
     font-size: 0.9375rem;
-    text-align: right;
+    display: flex;
+    gap: 1.25rem;
+    justify-content: flex-end;
+}
+
+header a[href="../"] {
+    margin-right: auto;
 }
 
 main {
@@ -123,4 +129,341 @@ a:focus-visible {
     color: var(--muted);
     font-size: 0.9375rem;
     font-weight: 400;
+}
+
+/* Profile */
+.avatar {
+    display: grid;
+    place-items: center;
+    width: 5.5rem;
+    aspect-ratio: 1;
+    margin-bottom: 1rem;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--line);
+    color: var(--strong);
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+[data-about] {
+    white-space: pre-line;
+}
+
+.intro {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    max-width: 46rem;
+    margin: 1.5rem auto 0;
+    padding: 0 1.25rem;
+}
+
+.intro .avatar {
+    flex: none;
+    margin: 0;
+}
+
+.intro p {
+    margin: 0;
+}
+
+/* Landing page */
+.banner {
+    margin: 0;
+    padding: 0.4rem 1.25rem;
+    background: var(--line);
+    color: var(--strong);
+    font-size: 0.875rem;
+    text-align: center;
+}
+
+.columns {
+    max-width: 68rem;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 0;
+}
+
+.landing main {
+    width: 100%;
+    max-width: none;
+    padding: 3rem 0 4rem;
+}
+
+.who {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.who .avatar {
+    flex: none;
+    width: 4.5rem;
+    margin: 0;
+}
+
+.landing h1 {
+    margin: 0;
+    font-size: 1.375rem;
+}
+
+.side {
+    font-size: 0.9375rem;
+}
+
+.side .profile p {
+    margin-bottom: 0.35rem;
+}
+
+.side h2,
+.label {
+    margin: 1.5rem 0 0.75rem;
+    font-size: 0.8125rem;
+    text-transform: uppercase;
+}
+
+.label {
+    margin-top: 0;
+}
+
+.preview ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.preview li {
+    margin-bottom: 0.45rem;
+    color: var(--strong);
+    font-size: 0.875rem;
+    line-height: 1.4;
+}
+
+.preview .when {
+    margin: 0;
+    font-size: 0.8125rem;
+}
+
+.button,
+button {
+    display: inline-block;
+    padding: 0.55rem 1rem;
+    border: 1px solid var(--link);
+    border-radius: 0.4rem;
+    background: none;
+    color: var(--link);
+    font: inherit;
+    font-size: 0.9375rem;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button {
+    margin-top: 1rem;
+    background: var(--link);
+    color: var(--bg);
+}
+
+button:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 3px;
+}
+
+[data-feed] button {
+    margin-top: 1.5rem;
+}
+
+[hidden] {
+    display: none;
+}
+
+/* Posts */
+details {
+    border-bottom: 1px solid var(--line);
+    scroll-margin-top: 0.5rem;
+}
+
+summary {
+    position: relative;
+    padding: 1.5rem 2.25rem 1.5rem 0;
+    list-style: none;
+    cursor: pointer;
+}
+
+summary::-webkit-details-marker {
+    display: none;
+}
+
+summary::after {
+    content: "";
+    position: absolute;
+    top: 1.95rem;
+    right: 0.5rem;
+    width: 0.55rem;
+    height: 0.55rem;
+    border: solid var(--muted);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+details[open] > summary::after {
+    top: 2.25rem;
+    transform: rotate(-135deg);
+}
+
+summary:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 3px;
+}
+
+summary h2 {
+    margin: 0 0 0.25rem;
+    padding: 0;
+    border: 0;
+    color: var(--strong);
+    font-size: 1.3125rem;
+    letter-spacing: -0.01em;
+}
+
+summary:hover h2 {
+    color: var(--link);
+}
+
+summary time {
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+
+summary p {
+    display: -webkit-box;
+    margin: 0.5rem 0 0;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+}
+
+details[open] > summary {
+    padding-bottom: 1rem;
+}
+
+details[open] > summary p {
+    display: none;
+}
+
+.body {
+    padding-bottom: 1.75rem;
+}
+
+.body p,
+.body ul,
+.body ol,
+.body pre,
+.body table,
+.body blockquote {
+    margin: 0 0 1.1rem;
+}
+
+.body h3,
+.body h4,
+.body h5,
+.body h6 {
+    margin: 2rem 0 0.6rem;
+    color: var(--strong);
+    font-size: 1rem;
+}
+
+.body h4 {
+    font-size: 1.125rem;
+}
+
+.body h3 {
+    font-size: 1.25rem;
+}
+
+.body img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 0 1.1rem;
+    border-radius: 0.4rem;
+}
+
+.body blockquote {
+    padding-left: 1rem;
+    border-left: 3px solid var(--line);
+    color: var(--muted);
+}
+
+.body code {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.875em;
+}
+
+.body pre {
+    tab-size: 4;
+    padding: 1rem;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 0.4rem;
+    line-height: 1.5;
+}
+
+.body table {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+}
+
+.body th,
+.body td {
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--line);
+    text-align: left;
+}
+
+/* Wide screens: the profile and preview stay in place and the posts scroll. On a low screen
+   the preview scrolls by itself, so the button is always in view. */
+@media (min-width: 56rem) {
+    .columns {
+        display: grid;
+        grid-template-columns: 20rem minmax(0, 1fr);
+        gap: 4rem;
+        align-items: start;
+        padding-top: 0;
+    }
+
+    .side {
+        position: sticky;
+        top: 0;
+        display: flex;
+        flex-direction: column;
+        max-height: 100vh;
+        padding: 2.25rem 0 1.5rem;
+    }
+
+    .side .profile {
+        flex: none;
+    }
+
+    .preview {
+        min-height: 5rem;
+        overflow-y: auto;
+    }
+
+    .button {
+        flex: none;
+    }
+
+    .landing main {
+        padding-top: 2.5rem;
+    }
 }

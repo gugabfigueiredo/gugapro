@@ -12,3 +12,5 @@
 !site/**
 !.github/
 !.github/**
+
+site/node_modules/

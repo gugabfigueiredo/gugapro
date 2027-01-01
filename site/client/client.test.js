@@ -1,0 +1,249 @@
+import assert from "node:assert/strict";
+import { after, test } from "node:test";
+import { JSDOM } from "jsdom";
+import { npubEncode, nsecEncode } from "nostr-tools/nip19";
+import { finalizeEvent, generateSecretKey, getPublicKey } from "nostr-tools/pure";
+import { WebSocketServer } from "ws";
+import { parse } from "../config.js";
+import { Author } from "./events.js";
+import { start } from "./main.js";
+import { readRelay } from "./relay.js";
+import { render } from "./markdown.js";
+
+const key = generateSecretKey();
+const me = getPublicKey(key);
+const sign = (kind, text, created_at = 1000, tags = [], by = key) =>
+  JSON.parse(JSON.stringify(finalizeEvent({ kind, content: text, created_at, tags }, by)));
+
+const servers = [];
+after(() => servers.forEach((s) => { s.clients.forEach((c) => c.terminate()); s.close(); }));
+
+// A relay that answers a REQ with the given messages, as they are.
+async function relay(reply) {
+  const server = new WebSocketServer({ port: 0, host: "127.0.0.1" });
+  const sent = [];
+  servers.push(server);
+  server.on("connection", (socket) =>
+    socket.on("message", (data) => {
+      const message = JSON.parse(data);
+      sent.push(message);
+      if (message[0] === "REQ") reply(message[1]).forEach((m) => socket.send(typeof m === "string" ? m : JSON.stringify(m)));
+    }));
+  await new Promise((ready) => server.on("listening", ready));
+  return { url: `ws://127.0.0.1:${server.address().port}`, sent };
+}
+const serving = (...events) => relay((id) => [...events.map((e) => ["EVENT", id, e]), ["EOSE", id]]);
+
+const post = (slug, { at = 1000, title = slug, body = "text", by = key, tags = [] } = {}) =>
+  sign(30023, body, at, [["d", slug], ["title", title], ...tags], by);
+
+const page = (relays, hash = "") => new JSDOM(`<title>Site</title><body data-pubkey="${me}" data-relays="${relays.join(" ")}">
+  <section data-profile><div data-avatar>GF</div><p data-about hidden></p></section>
+  <p data-status></p><div data-feed></div></body>`, { url: `https://site.example/${hash}` }).window;
+const open = async (window) => { window.Element.prototype.scrollIntoView = () => {}; await start(window); return window.document; };
+const titles = (document) => [...document.querySelectorAll("details h2")].map((h) => h.textContent);
+const status = (document) => document.querySelector("[data-status]").textContent;
+const show = (...events) => { const a = new Author(me); events.forEach((e) => a.add(e)); return a.articles().map((x) => x.title); };
+
+test("another author is not shown", () => {
+  assert.deepEqual(show(post("theirs", { by: generateSecretKey() }), post("mine")), ["mine"]);
+});
+
+test("another author under my name is not shown", () => {
+  assert.deepEqual(show({ ...post("forged", { by: generateSecretKey() }), pubkey: me }), []);
+});
+
+test("a changed post is not shown, and does not hide the real one", () => {
+  const real = post("real");
+  assert.deepEqual(show({ ...real, content: "changed", tags: [["d", "x"], ["title", "changed"]] }, real), ["real"]);
+});
+
+test("a bad signature is not shown", () => {
+  assert.deepEqual(show({ ...post("x"), sig: post("y").sig }), []);
+});
+
+test("malformed events are ignored", () => {
+  assert.deepEqual(show(null, 7, {}, { pubkey: me }, { ...post("x"), tags: "no" }, sign(30023, "no d tag")), []);
+});
+
+test("only long posts are shown, not everyday notes", () => {
+  assert.deepEqual(show(sign(1, "a note"), post("a post")), ["a post"]);
+});
+
+test("an edited post shows its latest version only, in its first place", () => {
+  const first = [["published_at", "10"]];
+  const old = post("a", { at: 10, title: "old", tags: first });
+  const edited = post("a", { at: 99, title: "edited", tags: first });
+  assert.deepEqual(show(edited, old, post("b", { at: 50 })), ["b", "edited"]);
+  assert.deepEqual(show(old, edited, post("b", { at: 50 })), ["b", "edited"]);
+});
+
+test("a strange publishing date falls back to the signing date", () => {
+  const a = new Author(me);
+  ["junk", "-5", "99999999999999"].forEach((d, i) => a.add(post(`p${i}`, { at: 7, tags: [["published_at", d]] })));
+  assert.deepEqual(a.articles().map((x) => x.published), [7, 7, 7]);
+});
+
+test("a deleted post is left out, unless someone else deleted it or it was published again", () => {
+  const address = (slug) => [["a", `30023:${me}:${slug}`]];
+  const byId = post("by-id");
+  assert.deepEqual(show(byId, post("by-id", { at: 1, title: "older version" }), sign(5, "", 2000, [["e", byId.id]])), []);
+  assert.deepEqual(show(post("x"), sign(5, "", 2000, address("x"))), []);
+  assert.deepEqual(show(post("x"), sign(5, "", 2000, address("x"), generateSecretKey())), ["x"]);
+  assert.deepEqual(show(post("x", { at: 3000 }), sign(5, "", 2000, address("x"))), ["x"]);
+});
+
+test("the newest profile wins, and a broken one shows nothing", () => {
+  const a = new Author(me);
+  a.add(sign(0, '{"about":"new"}', 2));
+  a.add(sign(0, '{"about":"old"}', 1));
+  assert.equal(a.profile().about, "new");
+  a.add(sign(0, "not json", 3));
+  assert.equal(a.profile(), null);
+});
+
+test("only secure write relays are taken from the relay list", () => {
+  const a = new Author(me);
+  a.add(sign(10002, "", 1, [["r", "wss://both.example"], ["r", "wss://w.example", "write"], ["r", "wss://r.example", "read"], ["r", "ws://plain.example"], ["r", "junk"], ["r"]]));
+  assert.deepEqual(a.writeRelays(), ["wss://both.example", "wss://w.example"]);
+});
+
+test("nothing in a post can run or load by itself", () => {
+  const { document } = new JSDOM("<body></body>").window;
+  const box = document.createElement("div");
+  box.append(render(document, [
+    "<script>alert(1)</script>", "a <img src=x onerror=alert(1)> b", "[x](javascript:alert(1))", "[y](data:text/html,hi)",
+    "![p](http://plain.example/a.png)", "![q](data:image/png;base64,AA)", '[z](https://z.example "t\" onclick=alert(1)")',
+    "<iframe src=https://f.example></iframe>", "<style>body{display:none}</style>",
+  ].join("\n\n")));
+  assert.equal(box.querySelector("script, img, iframe, style, [onerror], [onclick]"), null);
+  assert.deepEqual([...box.querySelectorAll("a[href]")].map((a) => a.href).filter((h) => !h.startsWith("https://")), []);
+  assert.match(box.textContent, /<script>alert\(1\)<\/script>/);
+});
+
+test("Markdown becomes headings under the title, lists, code, links and pictures", () => {
+  const { document } = new JSDOM("<body></body>").window;
+  const box = document.createElement("div");
+  box.append(render(document, "# One\n\n## Two\n\n- a\n\n`c<d`\n\n[n](nostr:npub1abc) ![p](https://p.example/a.png)"));
+  assert.equal(box.querySelector("h3").textContent, "One");
+  assert.equal(box.querySelector("h4").textContent, "Two");
+  assert.equal(box.querySelector("li").textContent, "a");
+  assert.equal(box.querySelector("code").textContent, "c<d");
+  assert.equal(box.querySelector("a").href, "https://njump.me/npub1abc");
+  assert.equal(box.querySelector("img").referrerPolicy, "no-referrer");
+});
+
+test("the page joins several relays, shows a post once, and survives broken ones", async () => {
+  const shared = post("on both", { at: 5 });
+  const good = await serving(shared, sign(0, '{"about":"hello <b>you</b>"}'));
+  const other = await serving(shared, post("on one", { at: 4 }));
+  const garbage = await relay((id) => ["{nonsense", "[]", "null", ["EVENT", id], ["EVENT", "else", post("wrong subscription")], ["EOSE", id]]);
+  const refusing = await relay((id) => [["CLOSED", id, "blocked"]]);
+  const document = await open(page([good.url, other.url, garbage.url, refusing.url, "ws://127.0.0.1:1"]));
+  assert.deepEqual(titles(document), ["on both", "on one"]);
+  assert.equal(document.querySelector("[data-about]").textContent, "hello <b>you</b>");
+  assert.equal(status(document), "");
+  assert.deepEqual([...new Set(good.sent.map((m) => m[0]))].filter((t) => t !== "REQ" && t !== "CLOSE"), []);
+});
+
+const tick = () => new Promise((done) => setTimeout(done, 20));
+
+test("a closed post shows its first paragraph only, and loads nothing", async () => {
+  const body = "# Heading\n\n![p](https://p.example/a.png)\n\nFirst *words* <b>.\n\nSecond.";
+  const document = await open(page([(await serving(post("a", { body, tags: [["image", "https://p.example/cover.png"]] }))).url]));
+  assert.equal(document.querySelector("summary p").textContent, "First words <b>.");
+  assert.equal(document.querySelector("details").open, false);
+  assert.equal(document.querySelector("details img"), null);
+});
+
+test("a post without a paragraph shows its summary", async () => {
+  const document = await open(page([(await serving(post("a", { body: "- list", tags: [["summary", "about it"]] }))).url]));
+  assert.equal(document.querySelector("summary p").textContent, "about it");
+});
+
+test("opening shows the whole post, closing restores the address", async () => {
+  const window = page([(await serving(post("a b", { body: "one\n\n**two**" }), post("c"))).url]);
+  const document = await open(window);
+  const details = [...document.querySelectorAll("details")].find((d) => d.querySelector("h2").textContent === "a b");
+  details.open = true;
+  await tick();
+  assert.equal(details.querySelector(".body strong").textContent, "two");
+  assert.equal(window.location.hash, "#a%20b");
+  details.querySelector(".body button").click();
+  await tick();
+  assert.equal(details.open, false);
+  assert.equal(window.location.hash, "");
+});
+
+test("a link to a post opens it, even far down the list", async () => {
+  const slug = "olá / mundo?";
+  const newer = Array.from({ length: 12 }, (_, i) => post(`n${i}`));
+  const server = await serving(post(slug, { at: 1, body: "the body" }), ...newer);
+  const document = await open(page([server.url], `#${encodeURIComponent(slug)}`));
+  const opened = [...document.querySelectorAll("details")].filter((d) => d.open);
+  assert.deepEqual(opened.map((d) => d.querySelector("h2").textContent), [slug]);
+  assert.equal(status(document), "");
+});
+
+test("a post being read stays open when a slower relay answers", async () => {
+  const fast = await serving(post("reading"));
+  let answer;
+  const slow = await relay(() => []);
+  servers.at(-1).on("connection", (socket) => socket.on("message", (data) => {
+    const [type, id] = JSON.parse(data);
+    if (type === "REQ") answer = () => [["EVENT", id, post("late", { at: 2000 })], ["EOSE", id]].forEach((m) => socket.send(JSON.stringify(m)));
+  }));
+  const window = page([fast.url, slow.url]);
+  const done = open(window);
+  while (!window.document.querySelector("details") || !answer) await tick();
+  const reading = window.document.querySelector("details");
+  reading.open = true;
+  await tick();
+  answer();
+  const document = await done;
+  assert.deepEqual(titles(document), ["late", "reading"]);
+  assert.equal(document.querySelectorAll("details")[1], reading);
+  assert.equal(reading.open, true);
+});
+
+test("an unknown or broken address says so and shows the list", async () => {
+  const server = await serving(post("a"));
+  assert.equal(status(await open(page([server.url], "#gone"))), "This post was not found.");
+  const document = await open(page([server.url], "#%E0%A4%A"));
+  assert.deepEqual([status(document), titles(document)], ["", ["a"]]);
+});
+
+test("with every relay down the page says so and keeps the rest", async () => {
+  const document = await open(page(["ws://127.0.0.1:1"]));
+  assert.equal(status(document), "The posts could not be loaded right now.");
+  assert.equal(document.querySelector("[data-avatar]").textContent, "GF");
+});
+
+test("with no posts the page says so", async () => {
+  assert.equal(status(await open(page([(await serving()).url]))), "No posts yet.");
+});
+
+test("a silent relay is given up on", async () => {
+  const silent = await relay(() => []);
+  assert.equal(await readRelay(silent.url, [{}], () => {}, 100), false);
+});
+
+test("long feeds open in steps", async () => {
+  const many = await serving(...Array.from({ length: 15 }, (_, i) => post(`n${i}`, { at: i + 1 })));
+  const document = await open(page([many.url]));
+  assert.equal(titles(document).length, 10);
+  document.querySelector("button").click();
+  assert.equal(titles(document).length, 15);
+  assert.equal(document.querySelector("button"), null);
+});
+
+test("the config takes an npub and secure relays only", () => {
+  const relays = ["wss://relay.example"];
+  const config = (value) => () => parse(JSON.stringify(value));
+  assert.equal(config({ npub: npubEncode(me), relays })().pubkey, me);
+  assert.throws(config({ npub: nsecEncode(key), relays }), /private key/);
+  assert.throws(config({ npub: npubEncode(me), relays, note: nsecEncode(key) }), /private key/);
+  assert.throws(config({ npub: me, relays }), /npub/);
+  assert.throws(config({ npub: npubEncode(me), relays: ["ws://relay.example"] }), /wss/);
+  assert.throws(config({ npub: npubEncode(me), relays: [] }), /wss/);
+});
