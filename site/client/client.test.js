@@ -39,7 +39,8 @@ const post = (slug, { at = 1000, title = slug, body = "text", by = key, tags = [
 
 const page = (relays, hash = "") => new JSDOM(`<title>Site</title><body data-pubkey="${me}" data-relays="${relays.join(" ")}">
   <section data-profile><div data-avatar>GF</div><p data-about hidden></p></section>
-  <p data-status></p><div data-feed></div></body>`, { url: `https://site.example/${hash}` }).window;
+  <p data-status></p><div data-feed></div>
+  <p data-notes-status></p><ol data-notes></ol><button data-notes-more hidden></button></body>`, { url: `https://site.example/${hash}` }).window;
 const open = async (window) => { window.Element.prototype.scrollIntoView = () => {}; await start(window); return window.document; };
 const titles = (document) => [...document.querySelectorAll("details h2")].map((h) => h.textContent);
 const status = (document) => document.querySelector("[data-status]").textContent;
@@ -225,16 +226,74 @@ test("with no posts the page says so", async () => {
 
 test("a silent relay is given up on", async () => {
   const silent = await relay(() => []);
-  assert.equal(await readRelay(silent.url, [{}], () => {}, 100), false);
+  assert.equal(await readRelay(silent.url, [{}], () => {}, { timeout: 100 }), false);
+});
+
+const noteTexts = (document) => [...document.querySelectorAll("[data-notes] p")].map((p) => p.textContent);
+
+test("notes show my own notes and replies, newest first, apart from the blog", async () => {
+  const gone = sign(1, "gone", 9);
+  const id = "b".repeat(64);
+  const server = await serving(
+    sign(1, "older", 1), sign(1, "a reply", 3, [["e", id, "", "root"]]), post("an article"), gone, sign(5, "", 10, [["e", gone.id]]),
+    sign(1, "mentions me", 5, [["p", me]], generateSecretKey()), { ...sign(1, "changed", 6), content: "forged" },
+  );
+  const document = await open(page([server.url]));
+  assert.deepEqual(noteTexts(document), ["a reply", "older"]);
+  assert.deepEqual(titles(document), ["an article"]);
+  const heads = [...document.querySelectorAll("[data-notes] div")].map((d) => d.querySelectorAll("a").length);
+  assert.deepEqual(heads, [2, 1]);
+});
+
+test("a note answers the right post", () => {
+  const [a, b, c] = ["a", "b", "c"].map((x) => x.repeat(64));
+  const answers = (...tags) => { const x = new Author(me); x.add(sign(1, "n", 1, tags)); return x.notes()[0].replyTo; };
+  assert.equal(answers(["e", a, "", "root"], ["e", b, "", "reply"]), b);
+  assert.equal(answers(["e", a, "", "root"], ["e", c, "", "mention"]), a);
+  assert.equal(answers(["e", a], ["e", b]), b);
+  assert.equal(answers(["e", c, "", "mention"]), "");
+  assert.equal(answers(["e", "junk"]), "");
+});
+
+test("HTML in a note stays text, and only web addresses become links", async () => {
+  const text = "<script>alert(1)</script> <img src=x onerror=alert(1)> javascript:alert(1) https://a.example/x). http:// https://p.example/a.png end";
+  const document = await open(page([(await serving(sign(1, text))).url]));
+  const p = document.querySelector("[data-notes] p");
+  assert.equal(p.querySelector("script, img"), null);
+  assert.deepEqual([...p.querySelectorAll("a")].map((a) => a.href), ["https://a.example/x", "https://p.example/a.png"]);
+  assert.match(p.textContent, /^<script>alert\(1\)<\/script> <img.*Picture on p\.example end$/);
+});
+
+test("a note published while the page is open appears by itself", async () => {
+  let publish;
+  const server = await relay((id) => [["EVENT", id, sign(1, "first", 1)], ["EOSE", id]]);
+  servers.at(-1).on("connection", (socket) => { publish = (e) => socket.send(JSON.stringify(["EVENT", "site", e])); });
+  const document = await open(page([server.url]));
+  publish(sign(1, "just now", 2));
+  publish(sign(1, "not mine", 3, [], generateSecretKey()));
+  await tick();
+  await tick();
+  assert.deepEqual(noteTexts(document), ["just now", "first"]);
+});
+
+test("more notes open in steps, and an empty or failed column says so", async () => {
+  const many = await open(page([(await serving(...Array.from({ length: 25 }, (_, i) => sign(1, `n${i}`, i + 1)))).url]));
+  const more = many.querySelector("[data-notes-more]");
+  assert.deepEqual([noteTexts(many).length, more.hidden], [20, false]);
+  more.click();
+  assert.deepEqual([noteTexts(many).length, more.hidden], [25, true]);
+  const text = (document) => document.querySelector("[data-notes-status]").textContent;
+  assert.equal(text(await open(page([(await serving()).url]))), "No notes yet.");
+  assert.equal(text(await open(page(["ws://127.0.0.1:1"]))), "The notes could not be loaded right now.");
 });
 
 test("long feeds open in steps", async () => {
   const many = await serving(...Array.from({ length: 15 }, (_, i) => post(`n${i}`, { at: i + 1 })));
   const document = await open(page([many.url]));
   assert.equal(titles(document).length, 10);
-  document.querySelector("button").click();
+  document.querySelector("[data-feed] > button").click();
   assert.equal(titles(document).length, 15);
-  assert.equal(document.querySelector("button"), null);
+  assert.equal(document.querySelector("[data-feed] > button"), null);
 });
 
 test("the config takes an npub and secure relays only", () => {

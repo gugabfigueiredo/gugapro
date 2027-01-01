@@ -37,11 +37,17 @@ $body$
 <a class="button" href="resume/">Full profile and resume</a>
 </div>
 <main>
-<h2 class="label">Posts</h2>
+<h2 class="label">Blog</h2>
 <p data-status role="status" hidden></p>
 <noscript><p>Posts are read from Nostr by your browser, which needs JavaScript.</p></noscript>
 <div data-feed></div>
 </main>
+<section class="notes" aria-labelledby="notes" tabindex="0">
+<h2 class="label" id="notes">Notes</h2>
+<p data-notes-status role="status" hidden></p>
+<ol data-notes></ol>
+<button type="button" data-notes-more hidden>Show more</button>
+</section>
 </div>
 </body>
 </html>

@@ -1,4 +1,5 @@
 // Puts a profile and articles on the page. Plain fields are only ever set as text.
+import { neventEncode } from "nostr-tools/nip19";
 import { firstParagraph, render } from "./markdown.js";
 
 const PAGE = 10;
@@ -125,8 +126,87 @@ export class Feed {
   }
 }
 
-export function showStatus(document, message) {
-  const status = document.querySelector("[data-status]");
+const LINK = /\bhttps?:\/\/[^\s<>"]+|\bnostr:(?:npub|nprofile|note|nevent|naddr)1[a-z0-9]+/g;
+const PICTURE = /\.(?:jpe?g|png|gif|webp|avif)$/i;
+
+function link(document, href, label) {
+  return element(document, "a", label, { href, rel: "noopener noreferrer nofollow" });
+}
+
+function linkFor(document, found) {
+  if (found.startsWith("nostr:")) {
+    const id = found.slice("nostr:".length);
+    return link(document, `https://njump.me/${id}`, `${id.slice(0, 12)}…`);
+  }
+  const url = new URL(found);
+  // A picture in a note stays a link: loading it would tell its host who visits this page.
+  if (PICTURE.test(url.pathname)) return link(document, url.href, `Picture on ${url.hostname}`);
+  const label = url.hostname + (url.pathname === "/" ? "" : url.pathname);
+  return link(document, url.href, label.length > 40 ? `${label.slice(0, 39)}…` : label);
+}
+
+// Plain text with its web and Nostr addresses made into links.
+function linked(document, value) {
+  const out = document.createDocumentFragment();
+  let end = 0;
+  for (const match of value.matchAll(LINK)) {
+    const found = match[0].replace(/[.,;:!?'")\]]+$/, "");
+    if (!found.startsWith("nostr:") && !URL.canParse(found)) continue;
+    out.append(value.slice(end, match.index), linkFor(document, found));
+    end = match.index + found.length;
+  }
+  out.append(value.slice(end));
+  return out;
+}
+
+const pageOf = (id) => `https://njump.me/${neventEncode({ id })}`;
+
+function noteItem(document, note) {
+  const li = document.createElement("li");
+  const when = new Date(note.at * 1000);
+  const time = element(
+    document,
+    "time",
+    when.toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }),
+    { dateTime: when.toISOString() },
+  );
+  const head = element(document, "div", link(document, pageOf(note.id), time));
+  // What was answered is someone else's text, so it is linked and not shown.
+  if (note.replyTo) head.append(" · in reply to ", link(document, pageOf(note.replyTo), "this post"));
+  li.append(head, element(document, "p", linked(document, note.text)));
+  return li;
+}
+
+const NOTES = 20;
+
+// The short notes. A note never changes, so each keeps its element.
+export class Notes {
+  #items = new Map();
+  #count = NOTES;
+
+  constructor(document) {
+    this.document = document;
+    this.box = document.querySelector("[data-notes]");
+  }
+
+  show(notes) {
+    const shown = notes.slice(0, this.#count).map((note) => {
+      if (!this.#items.has(note.id)) this.#items.set(note.id, noteItem(this.document, note));
+      return this.#items.get(note.id);
+    });
+    const now = [...this.box.children];
+    if (shown.length !== now.length || shown.some((el, i) => el !== now[i])) this.box.replaceChildren(...shown);
+    const more = this.document.querySelector("[data-notes-more]");
+    more.hidden = notes.length <= this.#count;
+    more.onclick = () => {
+      this.#count += NOTES;
+      this.show(notes);
+    };
+  }
+}
+
+export function showStatus(document, message, name = "status") {
+  const status = document.querySelector(`[data-${name}]`);
   if (!status) return;
   status.textContent = message;
   status.hidden = !message;

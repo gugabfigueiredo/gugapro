@@ -1,6 +1,6 @@
-import { ARTICLE, Author, DELETION, PROFILE, RELAY_LIST } from "./events.js";
+import { ARTICLE, Author, DELETION, NOTE, PROFILE, RELAY_LIST } from "./events.js";
 import { readRelay } from "./relay.js";
-import { Feed, showProfile, showStatus } from "./view.js";
+import { Feed, Notes, showProfile, showStatus } from "./view.js";
 
 const MAX_EXTRA_RELAYS = 4;
 const normal = (url) => new URL(url).href;
@@ -25,6 +25,7 @@ export async function start(window) {
       if (open) window.history.replaceState(null, "", `#${encodeURIComponent(slug)}`);
       else if (address() === slug) window.history.replaceState(null, "", window.location.pathname);
     });
+  const noteList = document.querySelector("[data-notes]") && new Notes(document);
   let state = "loading";
   let wanted = address();
 
@@ -40,6 +41,12 @@ export async function start(window) {
     else if (wanted && articles.length) message = "This post was not found.";
     else if (!articles.length) message = state === "failed" ? "The posts could not be loaded right now." : "No posts yet.";
     showStatus(document, message);
+
+    if (!noteList) return;
+    const notes = author.notes();
+    noteList.show(notes);
+    const empty = { loading: "Loading notes…", failed: "The notes could not be loaded right now.", ready: "No notes yet." };
+    showStatus(document, notes.length ? "" : empty[state], "notes-status");
   };
 
   window.addEventListener("hashchange", () => {
@@ -58,9 +65,11 @@ export async function start(window) {
       { authors: [pubkey], kinds: [PROFILE, RELAY_LIST] },
       { authors: [pubkey], kinds: [ARTICLE], limit: 200 },
       { authors: [pubkey], kinds: [DELETION], limit: 200 },
+      { authors: [pubkey], kinds: [NOTE], limit: 100 },
     ];
     const read = (url) =>
-      readRelay(url, filters, (event) => author.add(event)).then((ok) => {
+      // Kept open, so that something published now appears without a reload.
+      readRelay(url, filters, (event) => author.add(event), { onLive: show }).then((ok) => {
         answered ||= ok;
         show();
       });

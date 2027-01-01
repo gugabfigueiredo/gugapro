@@ -42,6 +42,15 @@ const POSTS = [
   ...Array.from({ length: 10 }, (_, i) => [`Sample: older post ${10 - i}`, "Filler, so that the list is long enough to scroll.", "This is filler, so that the list is long enough to scroll."]),
 ];
 
+const NOTES = [
+  ["Sample note. Short everyday posts go in this column."],
+  ["Sample reply. The post it answers is linked and not shown, because someone else wrote it.", "reply"],
+  ["Sample note with a link: https://github.com/gugabfigueiredo/gg-stack"],
+  ["Sample note with a picture: https://example.com/picture.jpg"],
+  ["Short sample."],
+  ...Array.from({ length: 25 }, (_, i) => [`Older sample note ${25 - i}, so that the column has something to scroll.`]),
+];
+
 const DAY = 86400;
 const key = generateSecretKey();
 const now = Math.floor(Date.now() / 1000);
@@ -51,6 +60,9 @@ const events = [
   sign(0, JSON.stringify({ about: "Sample bio. The real one will come from my Nostr profile." }), now),
   ...POSTS.map(([title, summary, content], i) =>
     sign(30023, content, now - i * 9 * DAY, [["d", `sample-${POSTS.length - i}`], ["title", title], ["summary", summary]]),
+  ),
+  ...NOTES.map(([content, marker], i) =>
+    sign(1, content, now - 600 - i * 0.6 * DAY, marker ? [["e", "a".repeat(64), "", marker]] : []),
   ),
 ];
 writeFileSync(process.argv[2], JSON.stringify(events));
